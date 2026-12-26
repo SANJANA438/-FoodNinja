@@ -10,35 +10,31 @@ public class DBConnection {
     private static final String USERNAME = System.getenv("DB_USERNAME");
     private static final String PASSWORD = System.getenv("DB_PASSWORD");
 
-    static Connection connection;
-
     public static Connection getConnection() {
 
         try {
 
+            if (URL == null || USERNAME == null || PASSWORD == null) {
+                throw new RuntimeException(
+                    "Database environment variables are missing!"
+                );
+            }
+
             Class.forName("com.mysql.cj.jdbc.Driver");
 
-            connection = DriverManager.getConnection(
-                URL,
-                USERNAME,
-                PASSWORD
+            Connection connection = DriverManager.getConnection(
+                URL, USERNAME, PASSWORD
             );
 
             System.out.println("DATABASE CONNECTED SUCCESSFULLY!");
 
-        } catch (ClassNotFoundException e) {
+            return connection;
 
-            e.printStackTrace();
-            throw new RuntimeException("MySQL Driver not found", e);
+        } catch (ClassNotFoundException | SQLException e) {
 
-        } catch (SQLException e) {
-
-            e.printStackTrace();
             throw new RuntimeException(
                 "Database connection failed: " + e.getMessage(), e
             );
         }
-
-        return connection;
     }
 }
